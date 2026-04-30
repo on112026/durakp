@@ -1,0 +1,824 @@
+/* ============================================
+   Переводной Дурак - Визуализатор логов
+   Компактный и лаконичный дизайн
+   ============================================ */
+
+:root {
+    --bg-dark: #0f0f1a;
+    --bg-table: #0a3d1f;
+    --table-felt: #0f5c2e;
+    --accent-green: #16c79a;
+    --accent-red: #e94560;
+    --accent-blue: #3498db;
+    --accent-yellow: #f1c40f;
+    --accent-purple: #9b59b6;
+    --text-light: #f0f0f0;
+    --text-muted: #b0b0b0;
+    --card-red: #e63946;
+    --card-black: #1f2a37;
+    --bg-panel: rgba(0, 0, 0, 0.45);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* ====================== КОНТЕЙНЕР ====================== */
+.container {
+    height: 100vh;
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "board controls";
+    grid-template-rows: 56px 1fr;
+    grid-template-columns: 1fr 320px;
+    gap: 10px;
+    padding: 10px;
+}
+
+/* ====================== ШАПКА ====================== */
+.header {
+    grid-area: header;
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.header h1 {
+    font-size: 1.1rem;
+    color: var(--accent-green);
+}
+
+.status-bar {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.phase-badge {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    background: rgba(255,255,255,0.1);
+    color: var(--text-light);
+}
+
+.phase-badge.attack { background: rgba(233, 69, 96, 0.3); color: #ff6b8a; }
+.phase-badge.defense { background: rgba(52, 152, 219, 0.3); color: #74b9ff; }
+.phase-badge.transfer { background: rgba(241, 196, 15, 0.3); color: #f1c40f; }
+.phase-badge.round_end { background: rgba(22, 199, 154, 0.3); color: var(--accent-green); }
+
+.trump-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trump-label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.trump-suit {
+    font-size: 1.3rem;
+}
+
+.trump-suit.red { color: var(--card-red); }
+.trump-suit.black { color: var(--text-light); }
+
+.deck-info {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* ====================== ИГРОВОЕ ПОЛЕ ====================== */
+.game-board {
+    grid-area: board;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(0,0,0,0.3) 0%, transparent 50%),
+                var(--table-felt);
+    border-radius: 50%;
+    position: relative;
+    box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.7),
+                inset 0 0 60px rgba(0, 0, 0, 0.4),
+                0 20px 60px rgba(0, 0, 0, 0.8),
+                0 0 0 12px rgba(30, 60, 40, 0.8);
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(100vh - 76px);
+}
+
+.game-board::before {
+    content: '';
+    position: absolute;
+    top: 5%;
+    left: 5%;
+    right: 5%;
+    bottom: 5%;
+    border-radius: 50%;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+    ),
+    repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+}
+
+/* Центральная зона стола */
+.table-area {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08) 0%, transparent 60%), rgba(0,0,0,0.15);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.3);
+}
+
+/* Карты на столе */
+.table-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 85%;
+    max-height: 50%;
+    padding: 8px;
+    overflow: auto;
+}
+
+.empty-table {
+    color: var(--text-muted);
+    font-size: 1rem;
+    padding: 16px;
+}
+
+/* Пары карт (атака/отбой) */
+.card-pair {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+    padding: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+}
+
+.card-pair.attacking { border: 1px dashed rgba(233, 69, 96, 0.5); }
+.card-pair.beaten { border: 1px solid rgba(22, 199, 154, 0.3); }
+
+.card-pair .attacker-label,
+.card-pair .defender-label {
+    position: absolute;
+    font-size: 0.65rem;
+    background: rgba(0,0,0,0.7);
+    padding: 2px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.card-pair .attacker-label {
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--accent-red);
+}
+
+.card-pair .defender-label {
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--accent-blue);
+}
+
+/* Цепочка переводов */
+.transfer-chain {
+    position: absolute;
+    top: 6%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(241, 196, 15, 0.15);
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.transfer-arrow {
+    color: var(--accent-yellow);
+    font-weight: bold;
+}
+
+/* Доступные ранги */
+.available-ranks {
+    position: absolute;
+    bottom: 6%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: rgba(52, 152, 219, 0.15);
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.rank-badge {
+    background: rgba(255,255,255,0.15);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+/* Бито (вышедшие из игры карты) */
+.discarded-pile {
+    position: absolute;
+    left: 1%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+    background: rgba(100, 100, 100, 0.2);
+    border-radius: 12px;
+    border: 2px dashed rgba(150, 150, 150, 0.4);
+}
+
+.discarded-label {
+    font-size: 0.75rem;
+    color: #888;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.discarded-count {
+    font-size: 1rem;
+    color: var(--accent-green);
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 3px 10px;
+    border-radius: 5px;
+    min-width: 40px;
+    text-align: center;
+}
+
+.discarded-table {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+}
+
+.suit-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 28px;
+}
+
+.suit-header {
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 3px;
+}
+
+.suit-header.red { color: var(--card-red); }
+.suit-header:not(.red) { color: var(--text-light); }
+
+.rank-cells {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rank-cell {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s ease;
+}
+
+.rank-cell.filled {
+    background: rgba(22, 199, 154, 0.3);
+    border-color: var(--accent-green);
+    color: var(--text-light);
+}
+
+.rank-cell.filled.red { color: var(--card-red); }
+.rank-cell.filled.black { color: var(--text-light); }
+.rank-cell:hover { transform: scale(1.1); z-index: 10; }
+
+/* ====================== ПОЗИЦИИ ИГРОКОВ ====================== */
+.player-position {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    min-width: 100px;
+    min-height: 90px;
+    z-index: 10;
+}
+
+/* Позиции для 4 игроков - компактные */
+.player-position.bottom-center { 
+    bottom: 2%; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    flex-direction: column; 
+}
+
+.player-position.left { 
+    left: 2%; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    flex-direction: row-reverse; 
+    align-items: center; 
+}
+
+.player-position.top-center { 
+    top: 2%; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    flex-direction: column-reverse; 
+}
+
+.player-position.right { 
+    right: 2%; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    flex-direction: row; 
+    align-items: center; 
+}
+
+.player-position.active {
+    background: rgba(52,152,219,0.25);
+    box-shadow: 0 0 20px rgba(52,152,219,0.5), inset 0 0 15px rgba(52,152,219,0.2);
+    border-color: rgba(52,152,219,0.5);
+}
+
+.player-position.attacker {
+    border: 2px solid #e94560;
+    box-shadow: 0 0 20px rgba(233,69,96,0.4);
+}
+
+.player-position.defender {
+    border: 2px solid #3498db;
+    box-shadow: 0 0 20px rgba(52,152,219,0.4);
+}
+
+.player-position.out {
+    border: 2px solid var(--accent-green);
+    opacity: 0.7;
+}
+
+.player-position.attacker::before,
+.player-position.defender::before {
+    position: absolute;
+    top: -22px;
+    font-size: 0.7rem;
+    background: rgba(0,0,0,0.8);
+    padding: 2px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.player-position.attacker::before {
+    content: '⚔️ АТАКУЕТ';
+    color: var(--accent-red);
+}
+
+.player-position.defender::before {
+    content: '🛡️ ЗАЩИЩАЕТСЯ';
+    color: var(--accent-blue);
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+/* Информация об игроке */
+.player-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.player-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.player-card-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    background: rgba(0,0,0,0.4);
+    padding: 1px 8px;
+    border-radius: 8px;
+}
+
+/* ====================== КАРТЫ ====================== */
+.card {
+    width: 48px;
+    height: 68px;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4), 0 2px 3px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    position: relative;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.card.red { color: var(--card-red); }
+.card.black { color: var(--card-black); }
+
+.card-rank {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    font-size: 0.9rem;
+}
+
+.card-suit {
+    font-size: 1.5rem;
+    margin: 2px 0;
+}
+
+.card-trump {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 0.75rem;
+    color: var(--accent-yellow);
+}
+
+.card-back {
+    background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+    border: 2px solid #e0f2fe;
+    color: rgba(255,255,255,0.25);
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card.selected {
+    transform: translateY(-6px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+    border: 2px solid var(--accent-green);
+}
+
+/* Руки игроков */
+.player-hand {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 200px;
+}
+
+.player-hand .card {
+    margin: 0 -4px;
+}
+
+.player-hand .card:hover {
+    transform: translateY(-8px) scale(1.05);
+    z-index: 20;
+}
+
+/* Для вертикального расположения (лево/право) */
+.player-position.left .player-hand,
+.player-position.right .player-hand {
+    flex-direction: column;
+    max-width: none;
+    max-height: 180px;
+}
+
+.player-position.left .player-hand .card,
+.player-position.right .player-hand .card {
+    margin: -14px 0;
+}
+
+/* ====================== ПРАВАЯ ПАНЕЛЬ УПРАВЛЕНИЯ ====================== */
+.control-panel {
+    grid-area: controls;
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: calc(100vh - 76px);
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.control-panel h3 {
+    color: var(--accent-green);
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Загрузка файла */
+.file-upload {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.file-upload input[type="file"] {
+    display: none;
+}
+
+.file-upload label {
+    padding: 10px 16px;
+    background: rgba(52, 152, 219, 0.2);
+    border: 2px dashed rgba(52, 152, 219, 0.5);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+}
+
+.file-upload label:hover {
+    background: rgba(52, 152, 219, 0.3);
+    border-style: solid;
+}
+
+.file-name {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    word-break: break-all;
+    min-height: 1rem;
+}
+
+/* Кнопки управления */
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.button-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* Скорость */
+.speed-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+}
+
+.speed-control label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.speed-control input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent-green);
+}
+
+.speed-value {
+    font-size: 0.8rem;
+    color: var(--accent-green);
+    min-width: 36px;
+}
+
+/* Прогресс */
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+/* Информация о текущем шаге */
+.step-info {
+    padding: 10px;
+    background: rgba(155, 89, 182, 0.15);
+    border-radius: 8px;
+    border: 1px solid rgba(155, 89, 182, 0.3);
+    min-height: 60px;
+}
+
+.step-info h4 {
+    color: var(--accent-purple);
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+}
+
+.step-description {
+    font-size: 0.8rem;
+    color: var(--text-light);
+}
+
+/* ====================== СКРОЛЛБАРЫ ====================== */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.2);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* ====================== АДАПТИВНОСТЬ ====================== */
+@media (max-width: 1200px) {
+    .container {
+        grid-template-columns: 1fr 280px;
+    }
+    .card {
+        width: 42px;
+        height: 60px;
+        font-size: 0.9rem;
+    }
+    .card-rank { font-size: 0.8rem; }
+    .card-suit { font-size: 1.3rem; }
+}
+
+@media (max-width: 1024px) {
+    .container {
+        grid-template-areas: "header" "board" "controls";
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        height: auto;
+        min-height: 100vh;
+    }
+    .game-board {
+        min-height: 450px;
+        margin: 10px;
+    }
+    .control-panel {
+        max-height: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .card {
+        width: 36px;
+        height: 52px;
+        font-size: 0.8rem;
+    }
+    .card-rank { font-size: 0.7rem; }
+    .card-suit { font-size: 1.1rem; }
+    .player-position {
+        min-width: 100px;
+        min-height: 80px;
+        padding: 6px 8px;
+    }
+    .player-name { font-size: 0.75rem; }
+}

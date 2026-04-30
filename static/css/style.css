@@ -1,0 +1,1167 @@
+/**
+ * Переводной Дурак - Multiplayer
+ * Компактные стили игры
+ */
+
+:root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-tertiary: #0f3460;
+    --accent-primary: #e94560;
+    --accent-secondary: #533483;
+    --text-primary: #eee;
+    --text-secondary: #aaa;
+    --text-muted: #777;
+    --success: #4caf50;
+    --warning: #ff9800;
+    --danger: #f44336;
+    --info: #2196f3;
+    
+    --card-red: #e94560;
+    --card-black: #333;
+    --card-bg: #fff;
+    
+    --border-radius: 8px;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== ЭКРАНЫ ==================== */
+
+.screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 15px;
+    animation: fadeIn 0.3s ease;
+}
+
+.screen.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== ГЛАВНОЕ МЕНЮ ==================== */
+
+.menu-header {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+.menu-header h1 {
+    font-size: 2.5rem;
+    color: var(--accent-primary);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.btn-large {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px 25px;
+    font-size: 1rem;
+    text-align: left;
+}
+
+.btn-large .icon {
+    font-size: 2rem;
+}
+
+.btn-large .label {
+    display: flex;
+    flex-direction: column;
+}
+
+.btn-large .title {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.btn-large .desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: normal;
+}
+
+.rules-summary {
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 15px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rules-summary h3 {
+    margin-bottom: 10px;
+    color: var(--accent-primary);
+    font-size: 1rem;
+}
+
+.rules-summary ul {
+    list-style: none;
+}
+
+.rules-summary li {
+    padding: 6px 0;
+    padding-left: 20px;
+    position: relative;
+    font-size: 0.9rem;
+}
+
+.rules-summary li::before {
+    content: '•';
+    position: absolute;
+    left: 6px;
+    color: var(--accent-primary);
+}
+
+/* ==================== КНОПКИ ==================== */
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: var(--shadow);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--success), #45a049);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger), #c62828);
+    color: white;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--warning), #f57c00);
+    color: white;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, var(--info), #1976d2);
+    color: white;
+}
+
+.btn-back {
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn-copy {
+    padding: 3px 6px;
+    font-size: 0.75rem;
+    background: var(--bg-tertiary);
+}
+
+.btn-refresh {
+    margin-top: 8px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+}
+
+/* ==================== ФОРМЫ ==================== */
+
+.screen-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+}
+
+.screen-header h2 {
+    flex: 1;
+    font-size: 1.3rem;
+}
+
+.setup-form {
+    max-width: 400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.form-control {
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--border-radius);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+input.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+/* ==================== ЛОББИ ==================== */
+
+.lobby-menu-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.rooms-list-section {
+    max-width: 550px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.rooms-list-section h3 {
+    margin-bottom: 10px;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.rooms-list {
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.room-item {
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.room-item:last-child {
+    border-bottom: none;
+}
+
+.room-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.room-item-name {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.room-item-info {
+    display: flex;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.room-item-status {
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+}
+
+.room-item-status.waiting {
+    background: var(--warning);
+    color: #000;
+}
+
+.room-item-status.ready {
+    background: var(--success);
+    color: #fff;
+}
+
+.no-rooms, .loading, .error {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+/* ==================== КОМНАТА (ЛОББИ) ==================== */
+
+.room-id-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    font-family: monospace;
+    font-size: 1rem;
+}
+
+.room-id {
+    color: var(--accent-primary);
+    font-weight: bold;
+}
+
+.lobby-content {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 20px;
+    flex: 1;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .lobby-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+.players-list-section h3,
+.lobby-settings h3 {
+    margin-bottom: 10px;
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.players-list {
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.player-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.player-item:last-child {
+    border-bottom: none;
+}
+
+.player-item.is-me {
+    background: rgba(233, 69, 96, 0.1);
+}
+
+.player-name {
+    flex: 1;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.badge.creator {
+    background: gold;
+    color: #000;
+}
+
+.badge.ready {
+    background: var(--success);
+    color: #fff;
+}
+
+.badge.me {
+    background: var(--accent-primary);
+    color: #fff;
+}
+
+.lobby-settings {
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    padding: 15px;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.9rem;
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+.setting-item .label {
+    color: var(--text-secondary);
+}
+
+.setting-item .value {
+    font-weight: 500;
+}
+
+.status-waiting {
+    color: var(--warning);
+}
+
+.status-ready {
+    color: var(--success);
+}
+
+.lobby-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding: 15px 0;
+}
+
+.lobby-hint {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    padding-bottom: 15px;
+}
+
+/* ==================== ИГРОВОЙ ЭКРАН ==================== */
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    margin-bottom: 15px;
+}
+
+.header-left, .header-right {
+    min-width: 100px;
+}
+
+.header-center {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.phase-badge {
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    background: var(--bg-secondary);
+}
+
+.phase-badge.waiting_for_attack,
+.phase-badge.attack {
+    background: var(--danger);
+    color: #fff;
+}
+
+.phase-badge.beating_phase,
+.phase-badge.defense {
+    background: var(--info);
+    color: #fff;
+}
+
+.phase-badge.transfer_possible {
+    background: var(--warning);
+    color: #000;
+}
+
+.phase-badge.adding_phase {
+    background: var(--success);
+    color: #fff;
+}
+
+.trump-suit {
+    font-size: 1.3rem;
+}
+
+.trump-suit.red {
+    color: var(--card-red);
+}
+
+.trump-suit.black {
+    color: #888;
+}
+
+.deck-info {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+/* ==================== ИГРОВОЕ ПОЛЕ ==================== */
+
+.game-board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 120px 1fr 120px;
+    grid-template-rows: auto 1fr auto;
+    gap: 15px;
+    min-height: 320px;
+    position: relative;
+}
+
+/* Компактные позиции игроков */
+.player-position {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 8px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    transition: all 0.3s ease;
+    min-height: 80px;
+    min-width: 100px;
+}
+
+.player-position.bottom {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+.player-position.top {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.player-position.left {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+}
+
+.player-position.right {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+}
+
+.player-position.bottom-left {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.player-position.bottom-right {
+    grid-column: 3;
+    grid-row: 3;
+}
+
+.player-position.top-left {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.player-position.top-right {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.player-position.attacker {
+    box-shadow: 0 0 15px rgba(244, 67, 54, 0.5);
+    border: 2px solid var(--danger);
+}
+
+.player-position.defender {
+    box-shadow: 0 0 15px rgba(33, 150, 243, 0.5);
+    border: 2px solid var(--info);
+}
+
+.player-position.out {
+    opacity: 0.6;
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.player-name {
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.player-cards {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.player-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-secondary), var(--bg-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.player-role {
+    font-size: 1rem;
+}
+
+.mini-card {
+    font-size: 0.65rem;
+    padding: 2px 3px;
+    margin: 1px;
+    background: var(--card-bg);
+    border-radius: 2px;
+    color: var(--card-black);
+}
+
+.mini-card.red {
+    color: var(--card-red);
+}
+
+/* ==================== СТОЛ ==================== */
+
+.table-area {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--border-radius);
+    min-height: 180px;
+}
+
+.transfer-chain {
+    padding: 6px 12px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.table-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+}
+
+.empty-table-message {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+.card-pair {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.card-pair.beaten {
+    opacity: 0.7;
+}
+
+.card-pair.attacking {
+    cursor: pointer;
+}
+
+.card-pair.attacking.selected {
+    transform: scale(1.05);
+}
+
+.card-pair.attacking.selected .card {
+    box-shadow: 0 0 10px var(--accent-primary);
+}
+
+.card-slot.empty {
+    width: 70px;
+    height: 98px;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+}
+
+.available-ranks {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.rank-badge {
+    padding: 3px 10px;
+    background: var(--accent-secondary);
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* ==================== КАРТЫ ==================== */
+
+.card {
+    width: 70px;
+    height: 98px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    user-select: none;
+    transition: transform 0.2s;
+}
+
+.card.red {
+    color: var(--card-red);
+}
+
+.card.black {
+    color: var(--card-black);
+}
+
+.card.trump {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+    border: 1px solid gold;
+}
+
+.card-rank {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.card-suit {
+    font-size: 1.6rem;
+}
+
+.trump-marker {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    font-size: 0.7rem;
+    color: gold;
+}
+
+/* ==================== РУКА ИГРОКА ==================== */
+
+.player-hand-section {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+}
+
+.hand-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.hand-cards {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.hand-card {
+    width: 80px;
+    height: 112px;
+    background: var(--card-bg);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.hand-card .card-rank {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+.hand-card .card-suit {
+    font-size: 2rem;
+}
+
+.hand-card:hover {
+    transform: translateY(-10px);
+}
+
+.hand-card.red {
+    color: var(--card-red);
+}
+
+.hand-card.black {
+    color: var(--card-black);
+}
+
+.hand-card.trump {
+    border-color: gold;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+}
+
+.hand-card.selected {
+    transform: translateY(-15px);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.6);
+}
+
+.no-cards {
+    color: var(--text-muted);
+    padding: 15px;
+}
+
+/* ==================== ПАНЕЛЬ ДЕЙСТВИЙ ==================== */
+
+.action-panel {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.action-hint {
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.action-buttons .btn-danger {
+    margin-left: auto;
+}
+
+.action-buttons .btn-primary,
+.action-buttons .btn-info {
+    margin-right: auto;
+}
+
+.action-buttons .btn-secondary {
+    margin-right: auto;
+}
+
+.action-buttons .btn-pass {
+    margin-right: auto;
+}
+
+.defense-group,
+.take-group {
+    padding: 6px 12px;
+    border-radius: var(--border-radius);
+}
+
+.defense-group {
+    background: rgba(33, 150, 243, 0.1);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.take-group {
+    background: rgba(244, 67, 54, 0.1);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.transfer-options {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-transfer {
+    background: var(--warning);
+    color: #000;
+    padding: 8px 16px;
+}
+
+.btn-defend {
+    background: var(--info);
+}
+
+.btn-pass {
+    background: var(--text-muted);
+}
+
+.btn-take {
+    background: var(--danger);
+    color: white;
+    font-weight: bold;
+    border: 2px solid #c62828;
+    animation: pulse-warning 2s infinite;
+}
+
+@keyframes pulse-warning {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(244, 67, 54, 0); }
+}
+
+.btn-take:hover {
+    background: #b71c1c;
+}
+
+/* ==================== МОДАЛЬНЫЕ ОКНА ==================== */
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    padding: 30px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-content h2 {
+    margin-bottom: 15px;
+    color: var(--accent-primary);
+    font-size: 1.3rem;
+}
+
+.modal-content p {
+    margin-bottom: 25px;
+    font-size: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+/* ==================== ТОСТ ==================== */
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    padding: 12px 25px;
+    border-radius: var(--border-radius);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 2000;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast.error {
+    background: var(--danger);
+    color: #fff;
+}
+
+/* ==================== АДАПТИВНОСТЬ ==================== */
+
+@media (max-width: 768px) {
+    .game-board {
+        grid-template-columns: 80px 1fr 80px;
+    }
+    
+    .card, .hand-card {
+        width: 50px;
+        height: 70px;
+    }
+    
+    .card-rank {
+        font-size: 1rem;
+    }
+    
+    .card-suit {
+        font-size: 1.2rem;
+    }
+    
+    .hand-card .card-rank {
+        font-size: 1.1rem;
+    }
+    
+    .hand-card .card-suit {
+        font-size: 1.4rem;
+    }
+    
+    .menu-header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .btn-large {
+        padding: 12px 15px;
+    }
+    
+    .btn-large .icon {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-board {
+        grid-template-columns: 60px 1fr 60px;
+        gap: 8px;
+    }
+    
+    .player-position {
+        padding: 6px 4px;
+        min-width: 60px;
+        min-height: 60px;
+    }
+    
+    .player-name {
+        font-size: 0.7rem;
+    }
+    
+    .player-cards {
+        font-size: 0.65rem;
+    }
+    
+    .player-avatar {
+        width: 30px;
+        height: 30px;
+    }
+}

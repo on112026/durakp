@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Переводной Дурак - Multiplayer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ==================== ГЛАВНОЕ МЕНЮ ==================== -->
+        <div id="main-menu" class="screen active">
+            <div class="menu-header">
+                <h1>♠ Переводной Дурак ♠</h1>
+                <p class="subtitle">Онлайн карточная игра</p>
+            </div>
+            
+            <div class="menu-buttons">
+                <button class="btn btn-primary btn-large" onclick="showScreen('single-setup')">
+                    <span class="icon">🤖</span>
+                    <span class="label">
+                        <span class="title">Одиночная игра</span>
+                        <span class="desc">Наблюдать за AI</span>
+                    </span>
+                </button>
+                
+                <button class="btn btn-success btn-large" onclick="showScreen('lobby-menu')">
+                    <span class="icon">👥</span>
+                    <span class="label">
+                        <span class="title">Сетевая игра</span>
+                        <span class="desc">Играть с друзьями</span>
+                    </span>
+                </button>
+            </div>
+            
+            <div class="rules-summary">
+                <h3>📜 Краткие правила:</h3>
+                <ul>
+                    <li>Цель — избавиться от всех карт</li>
+                    <li>Последний с картами — дурак</li>
+                    <li>Атакующий может переводить атаку следующему</li>
+                    <li>Защитник отбивается или берёт все карты</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ==================== ОДИНОЧНАЯ ИГРА - НАСТРОЙКИ ==================== -->
+        <div id="single-setup" class="screen">
+            <div class="screen-header">
+                <button class="btn btn-back" onclick="showScreen('main-menu')">← Назад</button>
+                <h2>Одиночная игра</h2>
+            </div>
+            
+            <div class="setup-form">
+                <div class="form-group">
+                    <label for="single-deck-select">Колода:</label>
+                    <select id="single-deck-select" class="form-control" onchange="updateSinglePlayerOptions()">
+                        <option value="24" selected>24 карты (9, 10, J, Q, K, A)</option>
+                        <option value="36">36 карт (6, 7, 8, 9, 10, J, Q, K, A)</option>
+                        <option value="52">52 карты (2-10, J, Q, K, A)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="single-players-select">Количество игроков:</label>
+                    <select id="single-players-select" class="form-control">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="single-trumps-right">
+                        <span>♠ Козыри справа в руке</span>
+                    </label>
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="startSingleGame()">
+                    ▶️ Начать игру
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== СЕТЕВАЯ ИГРА - МЕНЮ ==================== -->
+        <div id="lobby-menu" class="screen">
+            <div class="screen-header">
+                <button class="btn btn-back" onclick="showScreen('main-menu')">← Назад</button>
+                <h2>Сетевая игра</h2>
+            </div>
+            
+            <div class="lobby-menu-buttons">
+                <button class="btn btn-primary" onclick="showScreen('create-room')">
+                    <span class="icon">➕</span> Создать комнату
+                </button>
+                <button class="btn btn-secondary" onclick="showScreen('join-room')">
+                    <span class="icon">🔍</span> Присоединиться
+                </button>
+            </div>
+            
+            <div class="rooms-list-section">
+                <h3>🔥 Доступные комнаты</h3>
+                <div id="available-rooms" class="rooms-list">
+                    <div class="loading">Загрузка...</div>
+                </div>
+                <button class="btn btn-refresh" onclick="loadAvailableRooms()">🔄 Обновить</button>
+            </div>
+        </div>
+
+        <!-- ==================== СОЗДАТЬ КОМНАТУ ==================== -->
+        <div id="create-room" class="screen">
+            <div class="screen-header">
+                <button class="btn btn-back" onclick="showScreen('lobby-menu')">← Назад</button>
+                <h2>Создать комнату</h2>
+            </div>
+            
+            <div class="setup-form">
+                <div class="form-group">
+                    <label for="room-name">Название комнаты:</label>
+                    <input type="text" id="room-name" class="form-control" placeholder="Моя комната" maxlength="30">
+                </div>
+                
+                <div class="form-group">
+                    <label for="multi-deck-select">Колода:</label>
+                    <select id="multi-deck-select" class="form-control" onchange="updateMultiPlayerOptions()">
+                        <option value="24" selected>24 карты (2-4 игрока)</option>
+                        <option value="36">36 карт (2-6 игроков)</option>
+                        <option value="52">52 карты (2-6 игроков)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="multi-total-players">Всего игроков (с ботами):</label>
+                    <select id="multi-total-players" class="form-control">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="multi-human-players">Максимум реальных игроков:</label>
+                    <select id="multi-human-players" class="form-control">
+                        <option value="1">1 (с ботами)</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="creator-name">Ваше имя:</label>
+                    <input type="text" id="creator-name" class="form-control" placeholder="Игрок" maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="room-trumps-right">
+                        <span>♠ Козыри справа в руке</span>
+                    </label>
+                </div>
+                
+                <button class="btn btn-success btn-large" onclick="createRoom()">
+                    ✓ Создать комнату
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== ПРИСОЕДИНИТЬСЯ К КОМНАТЕ ==================== -->
+        <div id="join-room" class="screen">
+            <div class="screen-header">
+                <button class="btn btn-back" onclick="showScreen('lobby-menu')">← Назад</button>
+                <h2>Присоединиться к игре</h2>
+            </div>
+            
+            <div class="setup-form">
+                <div class="form-group">
+                    <label for="join-room-id">ID комнаты:</label>
+                    <input type="text" id="join-room-id" class="form-control" placeholder="Например: abc123" maxlength="8">
+                </div>
+                
+                <div class="form-group">
+                    <label for="join-player-name">Ваше имя:</label>
+                    <input type="text" id="join-player-name" class="form-control" placeholder="Игрок" maxlength="20">
+                </div>
+                
+                <button class="btn btn-success btn-large" onclick="joinRoom()">
+                    👉 Присоединиться
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== ЭКРАН ОЖИДАНИЯ В КОМНАТЕ ==================== -->
+        <div id="room-lobby" class="screen">
+            <div class="screen-header">
+                <h2 id="lobby-room-name">Комната</h2>
+                <div class="room-id-display">
+                    ID: <span id="lobby-room-id" class="room-id">---</span>
+                    <button class="btn btn-copy" onclick="copyRoomId()">📋</button>
+                </div>
+            </div>
+            
+            <div class="lobby-content">
+                <div class="players-list-section">
+                    <h3>👥 Игроки <span id="players-count">(0/4)</span></h3>
+                    <div id="lobby-players-list" class="players-list">
+                        <!-- Динамически заполняется -->
+                    </div>
+                </div>
+                
+                <div class="lobby-settings">
+                    <h3>⚙️ Настройки</h3>
+                    <div class="setting-item">
+                        <span class="label">Колода:</span>
+                        <span id="lobby-deck-type" class="value">24 карты</span>
+                    </div>
+                    <div class="setting-item">
+                        <span class="label">Всего игроков:</span>
+                        <span id="lobby-total-players" class="value">4</span>
+                    </div>
+                    <div class="setting-item">
+                        <span class="label">Статус:</span>
+                        <span id="lobby-status" class="value status-waiting">Ожидание</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lobby-actions">
+                <button id="btn-start-game" class="btn btn-success btn-large" onclick="startMultiplayerGame()" disabled>
+                    🚀 Начать игру
+                </button>
+                <button class="btn btn-danger" onclick="leaveRoom()">
+                    🚪 Покинуть комнату
+                </button>
+            </div>
+            
+            <div class="lobby-hint">
+                💡 Поделитесь ID комнаты с друзьями, чтобы они могли присоединиться
+            </div>
+        </div>
+
+        <!-- ==================== ИГРОВОЙ ЭКРАН (ОБЩИЙ) ==================== -->
+        <div id="game-screen" class="screen">
+            <!-- Шапка -->
+            <header class="game-header">
+                <div class="header-left">
+                    <button class="btn btn-small" onclick="showScreen('main-menu')">🏠 Меню</button>
+                </div>
+                <div class="header-center">
+                    <div class="phase-badge" id="game-phase">Ожидание</div>
+                    <div class="trump-info" id="game-trump">
+                        Козырь: <span class="trump-suit">♠</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="deck-info">
+                        Колода: <span id="game-deck-count">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Игровое поле -->
+            <main class="game-board" id="game-board">
+                <!-- Игроки располагаются по кругу -->
+                <div class="player-position" id="player-pos-0">
+                    <div class="player-info">
+                        <div class="player-name">Игрок 1</div>
+                        <div class="player-cards">6 карт</div>
+                    </div>
+                    <div class="player-avatar"></div>
+                    <div class="player-role"></div>
+                </div>
+                
+                <div class="player-position" id="player-pos-1">
+                    <div class="player-info">
+                        <div class="player-name">Игрок 2</div>
+                        <div class="player-cards">6 карт</div>
+                    </div>
+                    <div class="player-avatar"></div>
+                    <div class="player-role"></div>
+                </div>
+                
+                <div class="player-position" id="player-pos-2">
+                    <div class="player-info">
+                        <div class="player-name">Игрок 3</div>
+                        <div class="player-cards">6 карт</div>
+                    </div>
+                    <div class="player-avatar"></div>
+                    <div class="player-role"></div>
+                </div>
+                
+                <div class="player-position" id="player-pos-3">
+                    <div class="player-info">
+                        <div class="player-name">Игрок 4</div>
+                        <div class="player-cards">6 карт</div>
+                    </div>
+                    <div class="player-avatar"></div>
+                    <div class="player-role"></div>
+                </div>
+                
+                <div class="player-position" id="player-pos-4">
+                    <div class="player-info">
+                        <div class="player-name">Игрок 5</div>
+                        <div class="player-cards">6 карт</div>
+                    </div>
+                    <div class="player-avatar"></div>
+                    <div class="player-role"></div>
+                </div>
+                
+                <div class="player-position" id="player-pos-5">
+                    <div class="player-info">
+                        <div class="player-name">Игрок 6</div>
+                        <div class="player-cards">6 карт</div>
+                    </div>
+                    <div class="player-avatar"></div>
+                    <div class="player-role"></div>
+                </div>
+
+                <!-- Центральная зона стола -->
+                <div class="table-area">
+                    <!-- Цепочка переводов -->
+                    <div class="transfer-chain" id="transfer-chain"></div>
+                    
+                    <!-- Карты на столе -->
+                    <div class="table-cards" id="table-cards">
+                        <div class="empty-table-message">Стол пуст</div>
+                    </div>
+                    
+                    <!-- Доступные ранги для подкидывания -->
+                    <div class="available-ranks" id="available-ranks"></div>
+                </div>
+            </main>
+
+            <!-- Рука текущего игрока -->
+            <div class="player-hand-section" id="player-hand-section">
+                <div class="hand-label">Ваши карты:</div>
+                <div class="hand-cards" id="player-hand">
+                    <!-- Карты игрока -->
+                </div>
+            </div>
+
+            <!-- Панель управления ходом -->
+            <div class="action-panel" id="action-panel">
+                <!-- Динамически заполняется в зависимости от фазы -->
+                <div class="action-hint" id="action-hint">Ожидание хода...</div>
+                <div class="action-buttons" id="action-buttons">
+                    <!-- Кнопки действий -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== МОДАЛЬНЫЕ ОКНА ==================== -->
+        
+        <!-- Окно окончания игры -->
+        <div id="game-over-modal" class="modal">
+            <div class="modal-content">
+                <h2>🎮 Игра окончена!</h2>
+                <p id="game-over-text">Дурак: Игрок</p>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="returnToMenu()">В меню</button>
+                    <button class="btn btn-secondary" onclick="newMultiplayerGame()">Новая игра</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Окно ошибки -->
+        <div id="error-modal" class="modal">
+            <div class="modal-content">
+                <h2>⚠️ Ошибка</h2>
+                <p id="error-text">Что-то пошло не так</p>
+                <button class="btn btn-primary" onclick="closeErrorModal()">OK</button>
+            </div>
+        </div>
+
+        <!-- Тост уведомления -->
+        <div id="toast" class="toast">
+            <span id="toast-message">Уведомление</span>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

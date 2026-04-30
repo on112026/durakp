@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Переводной Дурак - Визуализатор логов</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <header class="header">
+            <h1>🎴 Визуализатор игры - Переводной Дурак</h1>
+            <div class="status-bar">
+                <div class="phase-badge" id="phase-badge">Загрузите лог</div>
+                <div class="trump-info" id="trump-info" style="display: none;">
+                    <span class="trump-label">Козырь:</span>
+                    <span class="trump-suit" id="trump-suit">♠</span>
+                </div>
+                <div class="deck-info" id="deck-info" style="display: none;">
+                    <span class="deck-count">Колода: <span id="deck-count">0</span></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Игровое поле -->
+        <main class="game-board">
+            <!-- Игрок 0 (снизу - Игрок 1) -->
+            <div class="player-position bottom-center" id="player-0">
+                <div class="player-info">
+                    <div class="player-name">Игрок 1</div>
+                    <div class="player-card-count">6 карт</div>
+                </div>
+                <div class="player-hand"></div>
+                <div class="player-role"></div>
+            </div>
+
+            <!-- Игрок 1 (слева - Игрок 2) -->
+            <div class="player-position left" id="player-1">
+                <div class="player-hand"></div>
+                <div class="player-info">
+                    <div class="player-name">Игрок 2</div>
+                    <div class="player-card-count">6 карт</div>
+                </div>
+                <div class="player-role"></div>
+            </div>
+
+            <!-- Игрок 2 (сверху - Игрок 3) -->
+            <div class="player-position top-center" id="player-2">
+                <div class="player-info">
+                    <div class="player-name">Игрок 3</div>
+                    <div class="player-card-count">6 карт</div>
+                </div>
+                <div class="player-hand"></div>
+                <div class="player-role"></div>
+            </div>
+
+            <!-- Игрок 3 (справа - Игрок 4) -->
+            <div class="player-position right" id="player-3">
+                <div class="player-hand"></div>
+                <div class="player-info">
+                    <div class="player-name">Игрок 4</div>
+                    <div class="player-card-count">6 карт</div>
+                </div>
+                <div class="player-role"></div>
+            </div>
+
+            <!-- Центральная зона стола -->
+            <div class="table-area">
+                <!-- Цепочка переводов -->
+                <div class="transfer-chain" id="transfer-chain" style="display: none;"></div>
+
+                <!-- Карты на столе -->
+                <div class="table-cards" id="table-cards">
+                    <div class="empty-table">Загрузите лог-файл для просмотра игры</div>
+                </div>
+
+                <!-- Бито (вышедшие из игры карты) - таблица по мастям и рангам -->
+                <div class="discarded-pile" id="discarded-pile" style="display: none;">
+                    <div class="discarded-label">Бито</div>
+                    <div class="discarded-count" id="discarded-count">0</div>
+                    <div class="discarded-table" id="discarded-table">
+                        <div class="suit-column" data-suit="♠">
+                            <div class="suit-header">♠</div>
+                            <div class="rank-cells" id="suit-spades"></div>
+                        </div>
+                        <div class="suit-column" data-suit="♥">
+                            <div class="suit-header red">♥</div>
+                            <div class="rank-cells" id="suit-hearts"></div>
+                        </div>
+                        <div class="suit-column" data-suit="♦">
+                            <div class="suit-header red">♦</div>
+                            <div class="rank-cells" id="suit-diamonds"></div>
+                        </div>
+                        <div class="suit-column" data-suit="♣">
+                            <div class="suit-header">♣</div>
+                            <div class="rank-cells" id="suit-clubs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Доступные ранги -->
+                <div class="available-ranks" id="available-ranks" style="display: none;"></div>
+            </div>
+        </main>
+
+        <!-- Панель управления -->
+        <aside class="control-panel">
+            <!-- Загрузка файла -->
+            <div class="file-upload">
+                <h3>📁 Лог-файл</h3>
+                <input type="file" id="log-file-input" accept=".txt">
+                <label for="log-file-input">Выберите файл лога...</label>
+                <div class="file-name" id="file-name">Файл не выбран</div>
+            </div>
+
+            <!-- Управление воспроизведением -->
+            <div class="controls">
+                <h3>▶️ Управление</h3>
+                
+                <div class="button-group">
+                    <button class="btn btn-success" id="btn-play" disabled>
+                        ▶️ Играть
+                    </button>
+                    <button class="btn btn-warning" id="btn-pause" disabled>
+                        ⏸️ Пауза
+                    </button>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-info" id="btn-prev" disabled>
+                        ⏮️ Назад
+                    </button>
+                    <button class="btn btn-info" id="btn-next" disabled>
+                        Вперёд ⏭️
+                    </button>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" id="btn-reset" disabled>
+                        ⏮️ В начало
+                    </button>
+                </div>
+
+                <!-- Скорость -->
+                <div class="speed-control">
+                    <label for="speed-slider">Скорость:</label>
+                    <input type="range" id="speed-slider" min="0.3" max="3.0" step="0.3" value="1.0">
+                    <span class="speed-value" id="speed-value">1.0с</span>
+                </div>
+
+                <!-- Прогресс -->
+                <div class="progress-info">
+                    <span>Шаг: <span id="step-current">0</span> / <span id="step-total">0</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Информация о текущем шаге -->
+            <div class="step-info" id="step-info" style="display: none;">
+                <h4>Текущее действие</h4>
+                <div class="step-description" id="step-description">-</div>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="js/log_parser.js"></script>
+    <script src="js/game_replay.js"></script>
+    <script src="js/visualizer.js"></script>
+</body>
+</html>
